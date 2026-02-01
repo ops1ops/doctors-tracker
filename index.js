@@ -19,7 +19,7 @@ const DOCTOR_ID_BY_SECOND_NAME = {
   Belous: 532,
 };
 
-const DOCTOR_IDS = [DOCTOR_ID_BY_SECOND_NAME.Belous];
+const DOCTOR_IDS = [DOCTOR_ID_BY_SECOND_NAME.Belous, DOCTOR_ID_BY_SECOND_NAME.Levashkevich];
 
 const bot = new TelegramBot(TELEGRAM_BOT_TOKEN);
 
@@ -30,7 +30,7 @@ const getDoctorNameById = (doctorId) =>
 
 const fetchDoctorsSchedule = async (startDate, endDate) => {
   const doctorIdsParam = DOCTOR_IDS.join(',');
-  const params = `doctorIds=${doctorIdsParam}&startDate=${startDate}&endDate=${endDate}&serviceId=71`;
+  const params = `doctorIds=${doctorIdsParam}&startDate=${startDate}&endDate=${endDate}`;
 
   console.log(`Fetching doctors: ${params}`);
 
@@ -40,7 +40,7 @@ const fetchDoctorsSchedule = async (startDate, endDate) => {
   return response.data;
 };
 
-const printSchedule = async (doctorId, dailySchedules, startDate, endDate) => {
+const handleSchedule = async (doctorId, dailySchedules, startDate, endDate) => {
   const doctorName = getDoctorNameById(doctorId);
 
   const nonEmptyDays = dailySchedules.filter(dayObj => {
@@ -82,7 +82,7 @@ const runBatch = async (start, end) => {
   doctorsSchedule.forEach((doctorObj) => {
     const [doctorId, dailySchedules] = Object.entries(doctorObj)[0];
 
-    printSchedule(doctorId, dailySchedules, startDate, endDate);
+    handleSchedule(doctorId, dailySchedules, startDate, endDate);
   });
 
   const receivedDoctorIds = doctorsSchedule.map((item) => Number(Object.keys(item)[0]));
@@ -119,5 +119,6 @@ const main = async () => {
 };
 
 main();
+
 
 
