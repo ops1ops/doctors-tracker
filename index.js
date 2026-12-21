@@ -95,6 +95,7 @@ const runBatch = async (start, end) => {
 };
 
 const BATCH_DAYS_INTERVAL = 14;
+const BATCHES_COUNT = 4;
 
 const main = async () => {
   if (!TOKEN) {
@@ -103,22 +104,25 @@ const main = async () => {
   }
 
   const today = dayjs();
-  const firstBatchEnd = today.add(BATCH_DAYS_INTERVAL, 'day');
-  const secondBatchStart = firstBatchEnd.add(1, 'day');
-  const secondBatchEnd = secondBatchStart.add(BATCH_DAYS_INTERVAL, 'day');
-
+  
+  const batches = Array.from({ length: BATCHES_COUNT }, (_, index) => {
+    const start = today.add(index * (BATCH_DAYS_INTERVAL + 1), 'day');
+    const end = start.add(BATCH_DAYS_INTERVAL, 'day');
+  
+    return [start, end];
+  });
+  
   try {
-    await runBatch(today, firstBatchEnd);
-
-    console.log('\n')
-
-    await runBatch(secondBatchStart, secondBatchEnd);
+    for (const [index, [start, end]] of batches.entries()) {
+      if (index > 0) {
+        console.log('\n');
+      }
+  
+      await runBatch(start, end);
+    }
   } catch (error) {
     console.error('❌ Failed to fetch schedules:', error.message);
   }
 };
 
 main();
-
-
-
